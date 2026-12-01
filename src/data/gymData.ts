@@ -32,6 +32,7 @@ export interface FacilityItem {
   title: string;
   category: string;
   description: string;
+  bgImage?: string;
 }
 
 export const FACILITIES: FacilityItem[] = [
@@ -41,6 +42,7 @@ export const FACILITIES: FacilityItem[] = [
     title: 'Modern Gym Equipment',
     category: 'Strength',
     description: 'Strength and resistance training equipment for daily workouts.',
+    bgImage: '/assets/aistudio/A7S00848_1c5664af.jpg',
   },
   {
     id: 'cardio-zone',
@@ -112,6 +114,7 @@ export interface GoalItem {
   index: string;
   title: string;
   description: string;
+  bgImage: string;
 }
 
 export const FITNESS_GOALS: GoalItem[] = [
@@ -121,6 +124,7 @@ export const FITNESS_GOALS: GoalItem[] = [
     title: 'FAT LOSS',
     description:
       'Consistent cardio and full-body training routines tailored to support steady fat loss.',
+    bgImage: '/assets/aistudio/weight-loss-exercise-plan_041afcdf.jpg',
   },
   {
     id: 'muscle-gain',
@@ -128,6 +132,8 @@ export const FITNESS_GOALS: GoalItem[] = [
     title: 'MUSCLE GAIN',
     description:
       'Progressive strength workouts with free weights, machines, and trainer support.',
+    bgImage:
+      '/assets/aistudio/best-workout-routine-for-weight-loss-and-muscle-gain-barbell-squat_db815c0d.jpg',
   },
   {
     id: 'fitness-maintenance',
@@ -135,6 +141,7 @@ export const FITNESS_GOALS: GoalItem[] = [
     title: 'FITNESS MAINTENANCE',
     description:
       'Balanced weekly movement to maintain energy, strength, and everyday wellbeing.',
+    bgImage: '/assets/aistudio/residential.jpg.2603121433522_d7740a3f.jpg',
   },
 ];
 

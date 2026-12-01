@@ -1,11 +1,71 @@
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
 import { GYM_INFO, getWhatsAppUrl } from '../data/gymData';
 
+gsap.registerPlugin(ScrollTrigger);
+
 export function FinalCtaAndFooter() {
+  const ctaRef = useRef<HTMLElement>(null);
+  const footerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      if (ctaRef.current) {
+        gsap.fromTo(
+          '.cta-reveal',
+          { y: 24, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.09,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: ctaRef.current,
+              start: 'top 84%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      if (footerRef.current) {
+        gsap.fromTo(
+          '.footer-reveal',
+          { y: 18, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.6,
+            stagger: 0.07,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: footerRef.current,
+              start: 'top 90%',
+              once: true,
+            },
+          }
+        );
+      }
+    });
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <>
-      {/* SECTION 09 — DARK CAMPAIGN CLOSING CTA */}
-      <section className="relative overflow-hidden border-t border-white/10 bg-[#0B0B0B] text-[#F5F3EF] py-20 sm:py-28 lg:py-32">
+      {/* SECTION 08 — DARK CAMPAIGN CLOSING CTA */}
+      <section
+        ref={ctaRef}
+        className="relative overflow-hidden border-t border-white/10 bg-[#0B0B0B] text-[#F5F3EF] py-20 sm:py-28 lg:py-32"
+      >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
@@ -16,15 +76,15 @@ export function FinalCtaAndFooter() {
         />
 
         <div className="relative z-10 mx-auto max-w-[1380px] px-4 sm:px-8 lg:px-12 text-center">
-          <p className="font-editorial text-xs sm:text-sm font-semibold tracking-[0.24em] text-[#999999] uppercase">
+          <p className="cta-reveal font-editorial text-xs sm:text-sm font-semibold tracking-[0.24em] text-[#999999] uppercase">
             {GYM_INFO.tagline}
           </p>
 
-          <h2 className="mx-auto mt-4 sm:mt-5 max-w-5xl font-display text-[clamp(2.8rem,9vw,6.75rem)] font-bold leading-[0.9] tracking-tight text-[#F5F3EF] uppercase text-balance break-words">
+          <h2 className="cta-reveal mx-auto mt-4 sm:mt-5 max-w-5xl font-display text-[clamp(2.8rem,9vw,6.75rem)] font-bold leading-[0.9] tracking-tight text-[#F5F3EF] uppercase text-balance break-words">
             Your Fitness Journey <span className="text-[#E94B4B]">Starts Here.</span>
           </h2>
 
-          <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
+          <div className="cta-reveal mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
             <a
               href={getWhatsAppUrl(
                 'Hello Naogaon Gold Gym! I am ready to join and would like admission details.'
@@ -47,9 +107,9 @@ export function FinalCtaAndFooter() {
       </section>
 
       {/* QUIET FOOTER */}
-      <footer className="border-t border-white/10 bg-[#0B0B0B] text-[#F5F3EF] py-12 lg:py-16">
+      <footer ref={footerRef} className="border-t border-white/10 bg-[#0B0B0B] text-[#F5F3EF] py-12 lg:py-16">
         <div className="mx-auto max-w-[1380px] px-4 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-10 pb-10 border-b border-white/10">
+          <div className="footer-reveal grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-10 pb-10 border-b border-white/10">
             <div className="md:col-span-5 flex items-start gap-4">
               <img
                 src={GYM_INFO.logoSrc}

@@ -1,10 +1,42 @@
 import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Clock, Mail, MapPin, MessageCircle, Navigation, Phone } from 'lucide-react';
 import { GYM_INFO, getWhatsAppUrl } from '../data/gymData';
 
+gsap.registerPlugin(ScrollTrigger);
+
 export function ContactSection() {
+  const sectionRef = useRef<HTMLElement>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const [shouldLoadMap, setShouldLoadMap] = useState(false);
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.contact-reveal',
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.6,
+          stagger: 0.07,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 82%',
+            once: true,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   useEffect(() => {
     const el = mapContainerRef.current;
@@ -25,19 +57,20 @@ export function ContactSection() {
   return (
     <section
       id="contact"
+      ref={sectionRef}
       className="relative bg-[#0B0B0B] text-[#F5F3EF] border-t border-white/10 py-16 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-[1380px] px-4 sm:px-8 lg:px-12">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-10 sm:mb-12">
           <div>
-            <p className="font-editorial text-xs font-semibold tracking-[0.22em] text-[#E94B4B] uppercase">
+            <p className="contact-reveal font-editorial text-xs font-semibold tracking-[0.22em] text-[#E94B4B] uppercase">
               07 · Location &amp; Contact
             </p>
-            <h2 className="mt-3 font-display text-[clamp(2.4rem,5.5vw,4.75rem)] font-bold leading-[0.92] tracking-tight text-[#F5F3EF] uppercase text-balance break-words">
+            <h2 className="contact-reveal mt-3 font-display text-[clamp(2.4rem,5.5vw,4.75rem)] font-bold leading-[0.92] tracking-tight text-[#F5F3EF] uppercase text-balance break-words">
               Visit <span className="text-[#E94B4B]">Time Square Building.</span>
             </h2>
           </div>
-          <p className="max-w-md text-sm sm:text-base text-[#999999]">
+          <p className="contact-reveal max-w-md text-sm sm:text-base text-[#999999]">
             Call, message on WhatsApp, email, or visit the 4th floor in Arazi Naogaon during opening
             hours.
           </p>
@@ -45,7 +78,7 @@ export function ContactSection() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
           {/* Left: Verified Business Information */}
-          <div className="lg:col-span-5 flex flex-col justify-between rounded-xl border border-white/12 bg-[#151515] p-5 sm:p-8">
+          <div className="contact-reveal lg:col-span-5 flex flex-col justify-between rounded-xl border border-white/12 bg-[#151515] p-5 sm:p-8">
             <div className="divide-y divide-white/10">
               <div className="pb-5">
                 <p className="font-editorial text-xs font-semibold uppercase tracking-widest text-[#E94B4B] flex items-center gap-2">
@@ -156,7 +189,7 @@ export function ContactSection() {
                 src={GYM_INFO.mapsEmbedUrl}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="h-[300px] sm:h-full min-h-[300px] w-full flex-1 border-0 grayscale contrast-125 invert-[0.92] hue-rotate-180"
+                className="h-[300px] sm:h-full min-h-[300px] w-full flex-1 border-0 saturate-110"
               />
             ) : (
               <div className="flex flex-1 min-h-[300px] items-center justify-center bg-[#0B0B0B] text-xs font-editorial text-[#999999]">

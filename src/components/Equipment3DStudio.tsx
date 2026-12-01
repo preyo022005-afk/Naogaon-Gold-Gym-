@@ -2,7 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ChevronDown, ChevronUp, RotateCw } from 'lucide-react';
+
+gsap.registerPlugin(ScrollTrigger);
 import {
   afterDraw,
   createBrushedMetalTexture,
@@ -70,6 +74,8 @@ const EQUIPMENT_PRESETS: EquipmentPreset[] = [
 ];
 
 export function Equipment3DStudio() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const presetLabelRef = useRef<HTMLParagraphElement>(null);
   const mountRef = useRef<HTMLDivElement>(null);
   const [activePreset, setActivePreset] = useState<EquipmentKey>('all');
   const [autoRotate, setAutoRotate] = useState(true);
@@ -80,6 +86,44 @@ export function Equipment3DStudio() {
   const autoRotateRef = useRef(true);
   const triggerCameraLerpRef = useRef<(() => void) | null>(null);
   const wakeLoopRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.studio-reveal',
+        { y: 22, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 82%',
+            once: true,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || !presetLabelRef.current) return;
+
+    gsap.fromTo(
+      presetLabelRef.current,
+      { y: 8, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out', clearProps: 'transform,opacity' }
+    );
+  }, [activePreset]);
 
   useEffect(() => {
     autoRotateRef.current = autoRotate;
@@ -430,20 +474,21 @@ export function Equipment3DStudio() {
   return (
     <section
       id="equipment-3d"
+      ref={sectionRef}
       className="relative bg-[#151515] border-t border-white/10 py-16 sm:py-24 lg:py-28 text-[#F5F3EF]"
     >
       <div className="mx-auto max-w-[1380px] px-4 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-end gap-6 mb-8 sm:mb-10">
           <div className="lg:col-span-8">
-            <span className="font-editorial text-xs font-semibold tracking-[0.22em] text-[#E94B4B] uppercase">
+            <span className="studio-reveal inline-block font-editorial text-xs font-semibold tracking-[0.22em] text-[#E94B4B] uppercase">
               04 · 3D Equipment Studio
             </span>
-            <h2 className="mt-3 font-display text-[clamp(2.4rem,5.5vw,4.75rem)] font-bold leading-[0.92] tracking-tight text-[#F5F3EF] uppercase text-balance break-words">
+            <h2 className="studio-reveal mt-3 font-display text-[clamp(2.4rem,5.5vw,4.75rem)] font-bold leading-[0.92] tracking-tight text-[#F5F3EF] uppercase text-balance break-words">
               Explore The <span className="text-[#E94B4B]">Equipment.</span>
             </h2>
           </div>
           <div className="lg:col-span-4 lg:text-right">
-            <p className="text-sm text-[#999999] leading-relaxed">
+            <p className="studio-reveal text-sm text-[#999999] leading-relaxed">
               Drag to orbit or select an item below to focus the camera. Conceptual 3D floor equipment preview.
             </p>
           </div>
@@ -462,7 +507,10 @@ export function Equipment3DStudio() {
           {/* Top Bar inside 3D Viewport */}
           <div className="pointer-events-none absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 flex items-center justify-between gap-2">
             <div className="rounded-full bg-white/[0.06] backdrop-blur-md border border-white/12 px-4 py-1.5">
-              <p className="font-display text-sm sm:text-base font-bold tracking-wider text-[#F5F3EF] uppercase">
+              <p
+                ref={presetLabelRef}
+                className="font-display text-sm sm:text-base font-bold tracking-wider text-[#F5F3EF] uppercase"
+              >
                 {currentPreset.label}
               </p>
             </div>

@@ -14,6 +14,24 @@ export function WhyChooseUsSection() {
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
+        '.why-head-reveal',
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 82%',
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
         '.pillar-row',
         { y: 20, opacity: 0 },
         {
@@ -45,15 +63,15 @@ export function WhyChooseUsSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           {/* Left Sticky Statement */}
           <div className="lg:col-span-5 lg:sticky lg:top-28">
-            <p className="font-editorial text-xs font-semibold tracking-[0.22em] text-[#E94B4B] uppercase">
+            <p className="why-head-reveal font-editorial text-xs font-semibold tracking-[0.22em] text-[#E94B4B] uppercase">
               06 · Why Choose Us
             </p>
-            <h2 className="mt-4 font-display text-[clamp(2.5rem,5.5vw,4.75rem)] font-bold leading-[0.92] tracking-tight text-[#F5F3EF] uppercase text-balance break-words">
+            <h2 className="why-head-reveal mt-4 font-display text-[clamp(2.5rem,5.5vw,4.75rem)] font-bold leading-[0.92] tracking-tight text-[#F5F3EF] uppercase text-balance break-words">
               Your Goals. <br />
               Your Pace. <br />
               <span className="text-[#E94B4B]">Your Fitness Journey.</span>
             </h2>
-            <p className="mt-5 max-w-md text-sm sm:text-base text-[#999999] leading-relaxed">
+            <p className="why-head-reveal mt-5 max-w-md text-sm sm:text-base text-[#999999] leading-relaxed">
               Everything at Naogaon Gold Gym is built to support steady, focused progress in a
               welcoming, well-maintained space.
             </p>

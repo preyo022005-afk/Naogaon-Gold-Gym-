@@ -1,6 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Check, Eye, X } from 'lucide-react';
 import { GYM_INFO, MEMBERSHIP_CATEGORIES, MembershipCategory, getWhatsAppUrl } from '../data/gymData';
+
+gsap.registerPlugin(ScrollTrigger);
 
 function CategoryPricingPanel({
   category,
@@ -11,21 +15,45 @@ function CategoryPricingPanel({
   selectedTierIdx: number;
   onSelectTier: (idx: number) => void;
 }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || !panelRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.tier-reveal',
+        { y: 14, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.42,
+          stagger: 0.045,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        }
+      );
+    }, panelRef);
+
+    return () => ctx.revert();
+  }, [category.id]);
+
   const chosenTier = category.tiers[selectedTierIdx] || category.tiers[0];
   const whatsappMsg = `Hello Naogaon Gold Gym! I want to inquire about ${category.name} — ${chosenTier.duration} (${chosenTier.price}${chosenTier.bonus ? ` ${chosenTier.bonus}` : ''}).`;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-white/12 bg-[#151515] text-[#F5F3EF]">
+    <div ref={panelRef} className="overflow-hidden rounded-xl border border-white/12 bg-[#151515] text-[#F5F3EF]">
       {/* Category Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 bg-white/[0.03] p-5 sm:p-8">
         <div className="min-w-0">
-          <p className="font-editorial text-xs font-semibold tracking-[0.18em] text-[#E94B4B] uppercase">
+          <p className="tier-reveal font-editorial text-xs font-semibold tracking-[0.18em] text-[#E94B4B] uppercase">
             {category.climate} Package
           </p>
-          <h3 className="mt-1 font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#F5F3EF] uppercase break-words">
+          <h3 className="tier-reveal mt-1 font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#F5F3EF] uppercase break-words">
             {category.name}
           </h3>
-          <p className="mt-1.5 text-xs sm:text-sm text-[#999999]">
+          <p className="tier-reveal mt-1.5 text-xs sm:text-sm text-[#999999]">
             Permanent membership breakdown:{' '}
             <span className="text-[#F5F3EF] font-semibold tabular-nums">
               {category.permanentBreakdown}
@@ -37,7 +65,7 @@ function CategoryPricingPanel({
           href={getWhatsAppUrl(whatsappMsg)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[46px] w-full md:w-auto items-center justify-center gap-2 rounded-full bg-[#E94B4B] px-6 py-3 font-editorial text-xs sm:text-sm font-semibold tracking-wider uppercase text-[#F5F3EF] transition-colors hover:bg-[#F5F3EF] hover:text-[#0B0B0B] whitespace-nowrap shrink-0"
+          className="tier-reveal inline-flex min-h-[46px] w-full md:w-auto items-center justify-center gap-2 rounded-full bg-[#E94B4B] px-6 py-3 font-editorial text-xs sm:text-sm font-semibold tracking-wider uppercase text-[#F5F3EF] transition-colors hover:bg-[#F5F3EF] hover:text-[#0B0B0B] whitespace-nowrap shrink-0"
         >
           Inquire on WhatsApp
           <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -54,7 +82,7 @@ function CategoryPricingPanel({
               type="button"
               onClick={() => onSelectTier(idx)}
               aria-pressed={isSelected}
-              className={`group flex flex-col justify-between p-5 sm:p-7 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#E94B4B] ${
+              className={`tier-reveal group flex flex-col justify-between p-5 sm:p-7 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#E94B4B] ${
                 isSelected ? 'bg-[#E94B4B]/12' : 'bg-transparent hover:bg-white/[0.03]'
               }`}
             >
@@ -98,6 +126,7 @@ function CategoryPricingPanel({
 }
 
 export function MembershipSection() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [activeCategoryId, setActiveCategoryId] = useState<string>(MEMBERSHIP_CATEGORIES[0].id);
   const [viewMode, setViewMode] = useState<'focused' | 'all'>('focused');
   const [selectedTiers, setSelectedTiers] = useState<Record<string, number>>({
@@ -107,6 +136,33 @@ export function MembershipSection() {
     'treadmill-both': 2,
   });
   const [posterOpen, setPosterOpen] = useState(false);
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.membership-reveal',
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 82%',
+            once: true,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const activeCategory =
     MEMBERSHIP_CATEGORIES.find((c) => c.id === activeCategoryId) || MEMBERSHIP_CATEGORIES[0];
@@ -118,16 +174,17 @@ export function MembershipSection() {
   return (
     <section
       id="membership"
+      ref={sectionRef}
       className="relative bg-[#0B0B0B] text-[#F5F3EF] border-t border-white/10 py-16 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-[1380px] px-4 sm:px-8 lg:px-12">
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 sm:pb-10 border-b border-white/10">
           <div>
-            <p className="font-editorial text-xs font-semibold tracking-[0.22em] text-[#E94B4B] uppercase">
+            <p className="membership-reveal font-editorial text-xs font-semibold tracking-[0.22em] text-[#E94B4B] uppercase">
               05 · Membership &amp; Pricing
             </p>
-            <h2 className="mt-3 font-display text-[clamp(2.4rem,5.5vw,4.75rem)] font-bold leading-[0.92] tracking-tight text-[#F5F3EF] uppercase text-balance break-words">
+            <h2 className="membership-reveal mt-3 font-display text-[clamp(2.4rem,5.5vw,4.75rem)] font-bold leading-[0.92] tracking-tight text-[#F5F3EF] uppercase text-balance break-words">
               Choose Your <span className="text-[#E94B4B]">Membership Plan.</span>
             </h2>
           </div>
