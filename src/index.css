@@ -2,38 +2,57 @@
 
 @theme {
   --font-display: "Oswald", sans-serif;
-  --font-sans: "Manrope", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
-  --font-mono: "Space Grotesk", sans-serif;
-  --font-editorial: "Space Grotesk", sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --font-editorial: "JetBrains Mono", monospace;
+  --font-bengali: "Hind Siliguri", sans-serif;
   --color-obsidian: #0B0B0B;
   --color-surface: #151515;
-  --color-ivory: #F5F3EF;
-  --color-coral: #E94B4B;
-  --color-muted: #999999;
+  --color-ivory: #F5F5F5;
+  --color-coral: #E85046;
+  --color-muted: #A1A1AA;
+  --color-silver: #D4D4D8;
 }
 
 @layer base {
   html {
     background-color: #0B0B0B;
-    color: #F5F3EF;
+    color: #F5F5F5;
     font-family: var(--font-sans);
     overflow-x: clip;
   }
 
   body {
     background-color: #0B0B0B;
-    color: #F5F3EF;
+    color: #F5F5F5;
     overflow-x: clip;
-    line-height: 1.6;
+    line-height: 1.65;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    line-height: 1.04;
+  }
+
+  [lang="bn"], .font-bengali {
+    font-family: var(--font-bengali);
   }
 }
 
 .font-editorial {
   font-family: var(--font-editorial);
+}
+
+.text-stroke-coral {
+  -webkit-text-stroke: 1.5px #E85046;
+  color: transparent;
+}
+
+@media (min-width: 640px) {
+  .text-stroke-coral {
+    -webkit-text-stroke: 2px #E85046;
+  }
 }
 
 .tabular-nums {
@@ -100,5 +119,5 @@
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #E94B4B;
+  background: #E85046;
 }

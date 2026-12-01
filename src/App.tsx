@@ -12,7 +12,7 @@ import { FinalCtaAndFooter } from './components/FinalCtaAndFooter';
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-[#0B0B0B] text-[#F5F3EF]">
+    <div className="min-h-screen overflow-x-clip bg-[#0B0B0B] text-[#F5F5F5]">
       <CustomCursor />
       <Navbar />
       <main>

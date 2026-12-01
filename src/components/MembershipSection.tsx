@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Check, Eye, X } from 'lucide-react';
 import { GYM_INFO, MEMBERSHIP_CATEGORIES, MembershipCategory, getWhatsAppUrl } from '../data/gymData';
-
-gsap.registerPlugin(ScrollTrigger);
+import { AnimatedSectionNumber, KineticBlock, MaskedLine, useInViewOnce } from './KineticText';
 
 function getDurationUnit(duration: string, isPermanent?: boolean): string {
   if (isPermanent) return '/ one-time';
@@ -55,47 +52,42 @@ function CategoryPricingPanel({
   selectedTierIdx: number;
   onSelectTier: (idx: number) => void;
 }) {
-  const panelRef = useRef<HTMLDivElement>(null);
+  const [panelVisible, setPanelVisible] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion || !panelRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.tier-reveal',
-        { y: 14, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.42,
-          stagger: 0.045,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-        }
-      );
-    }, panelRef);
-
-    return () => ctx.revert();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setPanelVisible(true);
+      return;
+    }
+    setPanelVisible(false);
+    const id = window.requestAnimationFrame(() => setPanelVisible(true));
+    return () => window.cancelAnimationFrame(id);
   }, [category.id]);
 
   const chosenTier = category.tiers[selectedTierIdx] || category.tiers[0];
   const whatsappMsg = `Hello Naogaon Gold Gym! I want to inquire about ${category.name} — ${chosenTier.duration} (${chosenTier.price}${chosenTier.bonus ? ` ${chosenTier.bonus}` : ''}).`;
 
   return (
-    <div ref={panelRef} className="text-[#F5F3EF]">
+    <div
+      className={`text-[#F5F3EF] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        panelVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
+      }`}
+    >
       {/* Category Header Strip */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-5 sm:pb-6">
         <div className="min-w-0">
-          <p className="tier-reveal font-editorial text-xs font-semibold tracking-[0.18em] text-[#E85046] uppercase">
+          <p className="font-editorial text-xs font-semibold tracking-[0.14em] text-[#E85046] uppercase">
             {category.climate} Package
           </p>
-          <h3 className="tier-reveal mt-1 font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#F5F3EF] uppercase break-words">
+          <h3 className="mt-1.5 font-display text-2xl sm:text-4xl font-bold tracking-[-0.015em] leading-[1.06] text-[#F5F5F5] uppercase break-words">
             {category.name}
           </h3>
-          <p className="tier-reveal mt-1.5 text-xs sm:text-sm text-[#9CA3AF]">
+          <p className="mt-1.5 text-xs sm:text-sm text-[#A1A1AA]">
             Permanent membership breakdown:{' '}
-            <span className="text-[#F5F3EF] font-semibold tabular-nums">
+            <span className="font-editorial text-[#F5F5F5] font-semibold tabular-nums">
               {category.permanentBreakdown}
             </span>
           </p>
@@ -105,7 +97,7 @@ function CategoryPricingPanel({
           href={getWhatsAppUrl(whatsappMsg)}
           target="_blank"
           rel="noopener noreferrer"
-          className="tier-reveal inline-flex min-h-[46px] w-full md:w-auto items-center justify-center gap-2 rounded-full bg-[#E85046] px-6 py-3 font-editorial text-xs sm:text-sm font-semibold tracking-wider uppercase text-white transition-colors hover:bg-white hover:text-[#0B0B0B] whitespace-nowrap shrink-0"
+          className="inline-flex min-h-[46px] w-full md:w-auto items-center justify-center gap-2 rounded-full bg-[#E85046] px-6 py-3 font-sans text-xs sm:text-[13px] font-bold tracking-[0.06em] uppercase text-white transition-colors hover:bg-white hover:text-[#0B0B0B] whitespace-nowrap shrink-0"
         >
           Inquire on WhatsApp
           <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -136,7 +128,7 @@ function CategoryPricingPanel({
             >
               {/* Card Header: Title + Top-Right Pill Badge */}
               <div className="flex items-start justify-between gap-2.5">
-                <h4 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white uppercase leading-tight">
+                <h4 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.01em] text-[#F5F5F5] uppercase leading-[1.08]">
                   {tier.duration}
                 </h4>
 
@@ -153,16 +145,16 @@ function CategoryPricingPanel({
               </div>
 
               {/* Subtitle */}
-              <p className="mt-1.5 text-xs sm:text-sm text-[#9CA3AF] leading-snug">
+              <p className="mt-1.5 text-xs sm:text-sm text-[#A1A1AA] leading-snug">
                 {subtitle}
               </p>
 
               {/* Hero Price Row */}
               <div className="mt-6 flex items-baseline gap-1.5">
-                <span className="font-display text-4xl sm:text-[2.75rem] font-bold tracking-tight text-white tabular-nums leading-none">
+                <span className="font-display text-4xl sm:text-[2.75rem] font-bold tracking-[-0.015em] text-[#F5F5F5] tabular-nums leading-none">
                   {tier.price}
                 </span>
-                <span className="font-editorial text-xs sm:text-sm font-medium text-[#9CA3AF] whitespace-nowrap">
+                <span className="font-editorial text-xs sm:text-sm font-medium text-[#A1A1AA] whitespace-nowrap">
                   {durationUnit}
                 </span>
               </div>
@@ -175,7 +167,7 @@ function CategoryPricingPanel({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className="inline-flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-full bg-[#E85046] px-4 py-3 font-editorial text-xs font-bold tracking-wide text-white transition-colors duration-200 hover:bg-[#d63f35] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E85046]"
+                    className="inline-flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-full bg-[#E85046] px-4 py-3 font-sans text-xs font-bold tracking-wide text-white transition-colors duration-200 hover:bg-[#d63f35] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E85046]"
                   >
                     <span>Selected • Inquire on WhatsApp</span>
                     <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -187,7 +179,7 @@ function CategoryPricingPanel({
                       e.stopPropagation();
                       onSelectTier(idx);
                     }}
-                    className="inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-white px-4 py-3 font-editorial text-xs font-bold tracking-wide text-[#0B0B0B] transition-colors duration-200 hover:bg-[#E85046] hover:text-white whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    className="inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-white px-4 py-3 font-sans text-xs font-bold tracking-wide text-[#0B0B0B] transition-colors duration-200 hover:bg-[#E85046] hover:text-white whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
                     Select Plan
                   </button>
@@ -196,15 +188,15 @@ function CategoryPricingPanel({
 
               {/* Plan Highlights Checklist */}
               <div className="mt-6 border-t border-white/10 pt-5 flex-1">
-                <p className="font-editorial text-xs font-medium text-[#9CA3AF]">
+                <p className="font-sans text-xs font-medium text-[#A1A1AA]">
                   Plan highlights:
                 </p>
                 <ul className="mt-3 space-y-2.5">
                   {highlights.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#E5E7EB] leading-snug">
+                    <li key={item} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#D4D4D8] leading-snug">
                       <Check
                         className={`mt-0.5 h-4 w-4 shrink-0 ${
-                          isSelected ? 'text-[#E85046]' : 'text-[#9CA3AF]'
+                          isSelected ? 'text-[#E85046]' : 'text-[#A1A1AA]'
                         }`}
                         aria-hidden="true"
                       />
@@ -223,6 +215,7 @@ function CategoryPricingPanel({
 
 export function MembershipSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const inView = useInViewOnce(sectionRef);
   const [activeCategoryId, setActiveCategoryId] = useState<string>(MEMBERSHIP_CATEGORIES[0].id);
   const [viewMode, setViewMode] = useState<'focused' | 'all'>('focused');
   const [selectedTiers, setSelectedTiers] = useState<Record<string, number>>({
@@ -232,33 +225,6 @@ export function MembershipSection() {
     'treadmill-both': 2,
   });
   const [posterOpen, setPosterOpen] = useState(false);
-
-  useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion || !sectionRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.membership-reveal',
-        { y: 20, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.08,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 82%',
-            once: true,
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
 
   const activeCategory =
     MEMBERSHIP_CATEGORIES.find((c) => c.id === activeCategoryId) || MEMBERSHIP_CATEGORIES[0];
@@ -277,11 +243,18 @@ export function MembershipSection() {
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 sm:pb-10 border-b border-white/10">
           <div>
-            <p className="membership-reveal font-editorial text-xs font-semibold tracking-[0.22em] text-[#E94B4B] uppercase">
-              05 · Membership &amp; Pricing
-            </p>
-            <h2 className="membership-reveal mt-3 font-display text-[clamp(2.4rem,5.5vw,4.75rem)] font-bold leading-[0.92] tracking-tight text-[#F5F3EF] uppercase text-balance break-words">
-              Choose Your <span className="text-[#E94B4B]">Membership Plan.</span>
+            <KineticBlock visible={inView} delayMs={40}>
+              <p className="font-editorial text-xs font-semibold tracking-[0.15em] text-[#E85046] uppercase">
+                <AnimatedSectionNumber target={5} /> · Membership &amp; Pricing
+              </p>
+            </KineticBlock>
+            <h2 className="mt-3 font-display text-[clamp(2.4rem,5.2vw,4.55rem)] font-bold leading-[1.04] tracking-[-0.015em] text-[#F5F5F5] uppercase text-balance break-words">
+              <MaskedLine visible={inView} delayMs={90}>
+                Choose Your
+              </MaskedLine>
+              <MaskedLine visible={inView} delayMs={180} className="text-stroke-coral">
+                Membership Plan.
+              </MaskedLine>
             </h2>
           </div>
 
