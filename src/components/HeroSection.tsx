@@ -2,11 +2,25 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ChevronRight } from 'lucide-react';
 import { GYM_INFO } from '../data/gymData';
+import { HeroMotionController } from './HeroMotionController';
 import referenceAthleteImg from '../assets/images/hero_athlete_cutout_1796126190383.jpg';
+
+const HERO_CURL_VIDEO_SRC =
+  '/assets/aistudio/Muscular_man_performing_bicep_curls_e23e93c3_3842485a.mp4';
 
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,24 +44,10 @@ export function HeroSection() {
     return () => ctx.revert();
   }, []);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== 'mouse') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-    setParallax({ x: nx, y: ny });
-  };
-
-  const handlePointerLeave = () => {
-    setParallax({ x: 0, y: 0 });
-  };
-
   return (
     <section
       id="hero"
       ref={sectionRef}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
       className="relative w-full overflow-hidden bg-[#0B0B0B] pt-[74px] pb-10 sm:pt-24 sm:pb-12 lg:min-h-[100svh] lg:flex lg:items-center lg:pt-20 lg:pb-0"
     >
       {/* Subtle ambient depth behind the athlete on the right */}
@@ -81,15 +81,14 @@ export function HeroSection() {
               </span>
             </h1>
 
-            {/* MOBILE & TABLET (< lg): Prominent Athlete with Floating Glass Cards Around Him */}
+            {/* MOBILE & TABLET (< lg): Interactive Tap-to-Curl 4s Video + Floating Glass Cards */}
             <div className="relative my-3 lg:hidden w-full">
-              <div className="relative mx-auto w-full max-w-[440px] md:max-w-[540px] aspect-[3/4] overflow-hidden">
-                <img
-                  src={referenceAthleteImg}
-                  alt="Muscular fitness athlete holding dumbbells at Naogaon Gold Gym"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover object-top select-none"
-                />
+              <HeroMotionController
+                videoSrc={!isDesktop ? HERO_CURL_VIDEO_SRC : undefined}
+                fallbackImageSrc={referenceAthleteImg}
+                alt="Muscular fitness athlete performing alternating dumbbell bicep curls at Naogaon Gold Gym"
+                className="mx-auto w-full max-w-[440px] md:max-w-[540px] aspect-[3/4]"
+              >
                 {/* Seamless #0B0B0B edge blend */}
                 <div
                   aria-hidden="true"
@@ -139,7 +138,7 @@ export function HeroSection() {
                     Fat Loss · Muscle Gain · Fitness Maintenance
                   </p>
                 </div>
-              </div>
+              </HeroMotionController>
             </div>
 
             <p className="hero-stagger mt-1 sm:mt-5 max-w-md text-sm sm:text-[15px] text-[#999999] leading-relaxed">
@@ -167,20 +166,14 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* RIGHT SIDE (~48% on Desktop): Dominant Reference Model + Floating Glass Cards */}
+          {/* RIGHT SIDE (~48% on Desktop): Interactive Cursor/Click Curl 4s Video + Floating Glass Cards */}
           <div className="hidden lg:flex lg:w-[48%] relative items-end justify-center self-stretch min-h-[640px] xl:min-h-[700px]">
-            <div
-              className="relative w-full max-w-[540px] xl:max-w-[590px] aspect-[3/4] transition-transform duration-150 ease-out"
-              style={{
-                transform: `translate3d(${parallax.x * 10}px, ${parallax.y * 6}px, 0)`,
-              }}
+            <HeroMotionController
+              videoSrc={isDesktop ? HERO_CURL_VIDEO_SRC : undefined}
+              fallbackImageSrc={referenceAthleteImg}
+              alt="Muscular fitness athlete performing alternating dumbbell bicep curls at Naogaon Gold Gym"
+              className="w-full max-w-[540px] xl:max-w-[590px] aspect-[3/4]"
             >
-              <img
-                src={referenceAthleteImg}
-                alt="Muscular fitness athlete holding dumbbells at Naogaon Gold Gym"
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-cover object-top select-none"
-              />
               {/* Seamless #0B0B0B perimeter blend */}
               <div
                 aria-hidden="true"
@@ -195,7 +188,7 @@ export function HeroSection() {
                 className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#0B0B0B] to-transparent"
               />
 
-              {/* CARD 1: Upper-Right Over Shoulder/Arm Edge (Reference: TRENDING) */}
+              {/* CARD 1: Upper-Right Over Shoulder/Arm Edge */}
               <div className="hero-stagger animate-float-slow pointer-events-none absolute top-[40%] right-[1%] z-20 w-[188px] rounded-xl border border-white/12 bg-white/[0.06] backdrop-blur-md p-3.5 shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
                 <p className="font-editorial text-[10px] font-semibold tracking-[0.18em] text-[#E94B4B] uppercase">
                   Opening Hours
@@ -208,7 +201,7 @@ export function HeroSection() {
                 </p>
               </div>
 
-              {/* CARD 2: Mid-Right Lower-Left Offset Over Waist/Ribs (Reference: THIS WEEK) */}
+              {/* CARD 2: Mid-Right Lower-Left Offset Over Waist/Ribs */}
               <div className="hero-stagger animate-float-slow-delayed pointer-events-none absolute top-[58%] right-[14%] z-20 w-[200px] rounded-xl border border-white/12 bg-white/[0.06] backdrop-blur-md p-3.5 shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
                 <p className="font-editorial text-[10px] font-semibold tracking-[0.18em] text-[#E94B4B] uppercase">
                   Fitness Goals
@@ -220,7 +213,7 @@ export function HeroSection() {
                 </ul>
               </div>
 
-              {/* CARD 3: Bottom-Right Corner (Reference: Bottom-Right Anchor) */}
+              {/* CARD 3: Bottom-Right Corner */}
               <div className="hero-stagger animate-float-slow pointer-events-none absolute bottom-[6%] right-[1%] z-20 w-[195px] rounded-xl border border-white/12 bg-white/[0.06] backdrop-blur-md p-3.5 shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
                 <p className="font-editorial text-[10px] font-semibold tracking-[0.18em] text-[#E94B4B] uppercase">
                   Location
@@ -232,7 +225,7 @@ export function HeroSection() {
                   4th Floor, Naogaon
                 </p>
               </div>
-            </div>
+            </HeroMotionController>
           </div>
         </div>
       </div>
