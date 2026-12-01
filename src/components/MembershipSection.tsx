@@ -1,0 +1,276 @@
+import { useState } from 'react';
+import { ArrowUpRight, Check, Eye, X } from 'lucide-react';
+import { GYM_INFO, MEMBERSHIP_CATEGORIES, MembershipCategory, getWhatsAppUrl } from '../data/gymData';
+
+function CategoryPricingPanel({
+  category,
+  selectedTierIdx,
+  onSelectTier,
+}: {
+  category: MembershipCategory;
+  selectedTierIdx: number;
+  onSelectTier: (idx: number) => void;
+}) {
+  const chosenTier = category.tiers[selectedTierIdx] || category.tiers[0];
+  const whatsappMsg = `Hello Naogaon Gold Gym! I want to inquire about ${category.name} — ${chosenTier.duration} (${chosenTier.price}${chosenTier.bonus ? ` ${chosenTier.bonus}` : ''}).`;
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-white/12 bg-[#151515] text-[#F5F3EF]">
+      {/* Category Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 bg-white/[0.03] p-5 sm:p-8">
+        <div className="min-w-0">
+          <p className="font-editorial text-xs font-semibold tracking-[0.18em] text-[#E94B4B] uppercase">
+            {category.climate} Package
+          </p>
+          <h3 className="mt-1 font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#F5F3EF] uppercase break-words">
+            {category.name}
+          </h3>
+          <p className="mt-1.5 text-xs sm:text-sm text-[#999999]">
+            Permanent membership breakdown:{' '}
+            <span className="text-[#F5F3EF] font-semibold tabular-nums">
+              {category.permanentBreakdown}
+            </span>
+          </p>
+        </div>
+
+        <a
+          href={getWhatsAppUrl(whatsappMsg)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[46px] w-full md:w-auto items-center justify-center gap-2 rounded-full bg-[#E94B4B] px-6 py-3 font-editorial text-xs sm:text-sm font-semibold tracking-wider uppercase text-[#F5F3EF] transition-colors hover:bg-[#F5F3EF] hover:text-[#0B0B0B] whitespace-nowrap shrink-0"
+        >
+          Inquire on WhatsApp
+          <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </a>
+      </div>
+
+      {/* 4 Pricing Tiers */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
+        {category.tiers.map((tier, idx) => {
+          const isSelected = idx === selectedTierIdx;
+          return (
+            <button
+              key={tier.duration}
+              type="button"
+              onClick={() => onSelectTier(idx)}
+              aria-pressed={isSelected}
+              className={`group flex flex-col justify-between p-5 sm:p-7 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#E94B4B] ${
+                isSelected ? 'bg-[#E94B4B]/12' : 'bg-transparent hover:bg-white/[0.03]'
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-editorial text-xs font-semibold uppercase tracking-wider text-[#999999]">
+                    {tier.duration}
+                  </span>
+                  {isSelected && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-editorial font-bold text-[#E94B4B] uppercase shrink-0">
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      Selected
+                    </span>
+                  )}
+                </div>
+
+                <p className="mt-3 sm:mt-4 font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#F5F3EF] tabular-nums">
+                  {tier.price}
+                </p>
+
+                {tier.bonus ? (
+                  <p className="mt-1.5 font-display text-xl font-bold tracking-wide text-[#E94B4B] uppercase">
+                    {tier.bonus}
+                  </p>
+                ) : (
+                  <p className="mt-1.5 text-xs font-editorial text-[#999999] uppercase">
+                    {tier.isPermanent ? 'Admission Included' : 'Standard Term'}
+                  </p>
+                )}
+              </div>
+
+              <p className="mt-5 border-t border-white/10 pt-3 text-xs text-[#999999] tabular-nums">
+                {tier.note}
+              </p>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function MembershipSection() {
+  const [activeCategoryId, setActiveCategoryId] = useState<string>(MEMBERSHIP_CATEGORIES[0].id);
+  const [viewMode, setViewMode] = useState<'focused' | 'all'>('focused');
+  const [selectedTiers, setSelectedTiers] = useState<Record<string, number>>({
+    'ac-both': 2,
+    'non-ac-gents': 2,
+    'non-ac-ladies': 2,
+    'treadmill-both': 2,
+  });
+  const [posterOpen, setPosterOpen] = useState(false);
+
+  const activeCategory =
+    MEMBERSHIP_CATEGORIES.find((c) => c.id === activeCategoryId) || MEMBERSHIP_CATEGORIES[0];
+
+  const handleSelectTier = (catId: string, tierIdx: number) => {
+    setSelectedTiers((prev) => ({ ...prev, [catId]: tierIdx }));
+  };
+
+  return (
+    <section
+      id="membership"
+      className="relative bg-[#0B0B0B] text-[#F5F3EF] border-t border-white/10 py-16 sm:py-24 lg:py-28"
+    >
+      <div className="mx-auto max-w-[1380px] px-4 sm:px-8 lg:px-12">
+        {/* Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 sm:pb-10 border-b border-white/10">
+          <div>
+            <p className="font-editorial text-xs font-semibold tracking-[0.22em] text-[#E94B4B] uppercase">
+              05 · Membership &amp; Pricing
+            </p>
+            <h2 className="mt-3 font-display text-[clamp(2.4rem,5.5vw,4.75rem)] font-bold leading-[0.92] tracking-tight text-[#F5F3EF] uppercase text-balance break-words">
+              Choose Your <span className="text-[#E94B4B]">Membership Plan.</span>
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div className="inline-flex rounded-full border border-white/12 bg-white/[0.06] p-1">
+              <button
+                type="button"
+                onClick={() => setViewMode('focused')}
+                className={`rounded-full px-4 py-2 font-editorial text-xs font-semibold uppercase tracking-wider transition-colors whitespace-nowrap ${
+                  viewMode === 'focused'
+                    ? 'bg-[#F5F3EF] text-[#0B0B0B]'
+                    : 'text-[#999999] hover:text-[#F5F3EF]'
+                }`}
+              >
+                By Category
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('all')}
+                className={`rounded-full px-4 py-2 font-editorial text-xs font-semibold uppercase tracking-wider transition-colors whitespace-nowrap ${
+                  viewMode === 'all'
+                    ? 'bg-[#F5F3EF] text-[#0B0B0B]'
+                    : 'text-[#999999] hover:text-[#F5F3EF]'
+                }`}
+              >
+                All Plans
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPosterOpen(true)}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 font-editorial text-xs font-semibold uppercase tracking-wider text-[#F5F3EF] hover:border-[#E94B4B] hover:text-[#E94B4B] transition-colors whitespace-nowrap"
+            >
+              <Eye className="h-4 w-4 text-[#E94B4B]" aria-hidden="true" />
+              Official Poster
+            </button>
+          </div>
+        </div>
+
+        {/* Category Tabs */}
+        {viewMode === 'focused' && (
+          <div className="mt-6 sm:mt-8">
+            <div
+              role="tablist"
+              aria-label="Membership categories"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-6"
+            >
+              {MEMBERSHIP_CATEGORIES.map((cat) => {
+                const isActive = cat.id === activeCategory.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveCategoryId(cat.id)}
+                    className={`flex min-h-[58px] flex-col justify-center rounded-xl border px-4 sm:px-5 py-3 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#E94B4B] ${
+                      isActive
+                        ? 'border-[#E94B4B] bg-[#E94B4B] text-[#F5F3EF]'
+                        : 'border-white/12 bg-white/[0.04] text-[#F5F3EF] hover:border-white/30'
+                    }`}
+                  >
+                    <span
+                      className={`font-editorial text-[11px] font-semibold uppercase tracking-wider ${
+                        isActive ? 'text-[#F5F3EF]/85' : 'text-[#E94B4B]'
+                      }`}
+                    >
+                      {cat.climate}
+                    </span>
+                    <span className="mt-0.5 font-display text-lg sm:text-xl font-bold uppercase tracking-wide break-words">
+                      {cat.shortName}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <CategoryPricingPanel
+              category={activeCategory}
+              selectedTierIdx={selectedTiers[activeCategory.id] ?? 2}
+              onSelectTier={(idx) => handleSelectTier(activeCategory.id, idx)}
+            />
+          </div>
+        )}
+
+        {/* All 4 Categories Stacked */}
+        {viewMode === 'all' && (
+          <div className="mt-6 sm:mt-8 space-y-6 sm:space-y-8">
+            {MEMBERSHIP_CATEGORIES.map((cat) => (
+              <CategoryPricingPanel
+                key={cat.id}
+                category={cat}
+                selectedTierIdx={selectedTiers[cat.id] ?? 2}
+                onSelectTier={(idx) => handleSelectTier(cat.id, idx)}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Terms Note */}
+        <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-white/10 pt-5 text-xs sm:text-sm text-[#999999]">
+          <p>
+            All prices are in Bangladeshi Taka (৳). The 3-month, 6-month, and 1-year prices are
+            without admission fee.
+          </p>
+          <p className="font-editorial text-xs font-semibold text-[#F5F3EF] tabular-nums shrink-0">
+            Call {GYM_INFO.phoneDisplay}
+          </p>
+        </div>
+      </div>
+
+      {/* Official Poster Modal */}
+      {posterOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Official Naogaon Gold Gym Admission Package Poster"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0B0B]/95 p-4 sm:p-8"
+          onClick={() => setPosterOpen(false)}
+        >
+          <div
+            className="relative max-h-[90vh] max-w-2xl overflow-auto rounded-xl border border-white/15 bg-[#151515] p-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setPosterOpen(false)}
+              aria-label="Close official poster"
+              className="absolute top-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#0B0B0B]/90 text-[#F5F3EF] hover:border-[#E94B4B] hover:text-[#E94B4B]"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <img
+              src={GYM_INFO.posterSrc}
+              alt="Official Naogaon Gold Gym Admission Package Poster"
+              referrerPolicy="no-referrer"
+              className="h-auto w-full object-contain"
+            />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
